@@ -1,0 +1,215 @@
+
+  <!DOCTYPE html>
+<html>
+<head>
+  <title>LiverCare Pro - Book Liver Scans</title>
+  <style>
+    body { font-family: Arial; margin:0; padding:0; background:#f4f4f4;}
+    header { background:#00695c; color:white; padding:20px; text-align:center;}
+    h1,h2,h3 { margin:5px 0;}
+    section { margin:20px auto; width:90%; max-width:1000px; }
+    input, select, button { padding:10px; margin:5px; font-size:16px; }
+    .center-box { background:white; padding:15px; margin:15px 0; border-radius:8px; box-shadow:0px 0px 5px gray; text-align:left; }
+    .center-box h3 { color:darkred; margin:0; }
+    footer { margin-top:30px; padding:15px; background:#00695c; color:white; text-align:center;}
+    #adminPanel { display:none; background:#eee; padding:20px; margin:20px auto; border-radius:10px; }
+    table { width:100%; border-collapse:collapse; margin-top:10px;}
+    table, th, td { border:1px solid #ccc; }
+    th, td { padding:8px; text-align:center; }
+    .btn { background:#00897b; color:white; border:none; padding:8px 15px; cursor:pointer; border-radius:4px;}
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>LiverCare Pro</h1>
+  <p>Book Liver Scans Across India | Admin Panel & Subscription Included</p>
+</header>
+
+<!-- Patient & Booking Section -->
+<section>
+  <h2>Patient Details & Booking</h2>
+  <input type="text" id="patientName" placeholder="Patient Name">
+  <input type="text" id="phone" placeholder="Phone Number">
+  <select id="scanSelect">
+    <option value="">Select Scan Type</option>
+    <option value="Ultrasound">Ultrasound</option>
+    <option value="CT Scan">CT Scan</option>
+    <option value="MRI">MRI</option>
+    <option value="Fibroscan">Fibroscan</option>
+  </select>
+  <input type="date" id="dateSelect">
+</section>
+
+<!-- Subscription & Payment Section -->
+<section>
+  <h2>Select Subscription Plan & Pay via UPI</h2>
+  <select id="subscriptionPlan">
+    <option value="">Select Plan</option>
+    <option value="Basic-500">Basic - ₹500/month</option>
+    <option value="Premium-1500">Premium - ₹1500/month</option>
+    <option value="Pro-3000">Pro - ₹3000/month</option>
+  </select>
+  <button onclick="payUPI()">Pay Now via UPI</button>
+</section>
+
+<!-- City Filter -->
+<section>
+  <h2>Filter by City</h2>
+  <select id="citySelect" onchange="filterCenters()">
+    <option value="All">All Cities</option>
+    <option value="Delhi">Delhi</option>
+    <option value="Mumbai">Mumbai</option>
+    <option value="Bangalore">Bangalore</option>
+    <option value="Hyderabad">Hyderabad</option>
+    <option value="Chennai">Chennai</option>
+    <option value="Pune">Pune</option>
+  </select>
+</section>
+
+<!-- Scan Centers List -->
+<section>
+  <h2>Available Scan Centers</h2>
+  <div id="centersContainer"></div>
+</section>
+
+<!-- Chat Button -->
+<section>
+  <h2>Need Help or Registration?</h2>
+  <a href="chat.html"><button class="btn">Chat with Admin</button></a>
+</section>
+
+<!-- Admin Panel -->
+<section>
+  <button class="btn" onclick="toggleAdmin()">Admin Login</button>
+  <div id="adminPanel">
+    <h2>Admin Panel</h2>
+    <input type="password" id="adminPassword" placeholder="Enter Password">
+    <button onclick="loginAdmin()">Login</button>
+
+    <div id="adminContent" style="display:none;">
+      <h3>Add New Center</h3>
+      <input type="text" id="newCenterName" placeholder="Center Name">
+      <input type="text" id="newCenterCity" placeholder="City">
+      <input type="text" id="newCenterPrice" placeholder="Price">
+      <input type="text" id="newCenterRating" placeholder="Rating">
+      <button onclick="addCenter()">Add Center</button>
+
+      <h3>Existing Centers</h3>
+      <table id="centerTable">
+        <thead>
+          <tr><th>Name</th><th>City</th><th>Rating</th><th>Price</th><th>Remove</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 LiverCare Pro | Chat with us for registration & help</p>
+</footer>
+
+<!-- Scripts -->
+<script>
+  let centers = [
+    {name:"ILBS - Delhi", city:"Delhi", rating:"4.9", price:"₹3000"},
+    {name:"AIIMS - Delhi", city:"Delhi", rating:"4.8", price:"₹1800"},
+    {name:"Tata Memorial - Mumbai", city:"Mumbai", rating:"4.8", price:"₹2000"},
+    {name:"Apollo - Bangalore", city:"Bangalore", rating:"4.8", price:"₹2500"},
+    {name:"Manipal - Hyderabad", city:"Hyderabad", rating:"4.7", price:"₹2100"},
+    {name:"Mahajan - Chennai", city:"Chennai", rating:"4.7", price:"₹2400"},
+    {name:"Ruby Hall - Pune", city:"Pune", rating:"4.5", price:"₹2300"}
+  ];
+
+  function renderCenters() {
+    let container = document.getElementById("centersContainer");
+    container.innerHTML = "";
+    centers.forEach((c,i)=>{
+      container.innerHTML += `
+        <div class="center-box" data-city="${c.city}">
+          <h3>${c.name}</h3>
+          <p>Rating: ⭐ ${c.rating} | Price: ${c.price} | Location: ${c.city}</p>
+          <button onclick="bookNow('${c.name}')">Book Now</button>
+        </div>`;
+    });
+    updateAdminTable();
+  }
+
+  function filterCenters() {
+    let city = document.getElementById("citySelect").value;
+    let boxes = document.getElementsByClassName("center-box");
+    for(let box of boxes){
+      if(city==="All" || box.getAttribute("data-city")===city) box.style.display="block";
+      else box.style.display="none";
+    }
+  }
+
+  function bookNow(centerName){
+    let name=document.getElementById("patientName").value;
+    let phone=document.getElementById("phone").value;
+    let scan=document.getElementById("scanSelect").value;
+    let date=document.getElementById("dateSelect").value;
+    if(!name||!phone||!scan||!date){alert("Fill all details!"); return;}
+    alert(`Booking Confirmed!\nPatient: ${name}\nPhone: ${phone}\nScan: ${scan}\nDate: ${date}\nCenter: ${centerName}\nVisit Chat Page for registration!`);
+  }
+
+  // UPI Payment
+  function payUPI(){
+    let plan = document.getElementById("subscriptionPlan").value;
+    if(!plan){ alert("Select a plan first!"); return; }
+
+    let parts = plan.split("-");
+    let planName = parts[0];
+    let amount = parts[1];
+
+    let upiID = "yourmerchant@upi"; 
+    let merchantName = "LiverCare Pro";
+
+    let upiLink = `upi://pay?pa=${upiID}&pn=${merchantName}&tn=Subscription%20${planName}&am=${amount}&cu=INR`;
+
+    window.location.href = upiLink;
+
+    alert(`To pay ₹${amount}, open your UPI app and pay to ${upiID} (Merchant: ${merchantName})`);
+  }
+
+  // Admin Panel
+  function toggleAdmin(){ document.getElementById("adminPanel").style.display="block"; }
+  function loginAdmin(){
+    let pw=document.getElementById("adminPassword").value;
+    if(pw==="admin123"){
+      document.getElementById("adminContent").style.display="block";
+      alert("Admin Logged In!");
+    } else alert("Wrong password!");
+  }
+
+  function addCenter(){
+    let name=document.getElementById("newCenterName").value;
+    let city=document.getElementById("newCenterCity").value;
+    let price=document.getElementById("newCenterPrice").value;
+    let rating=document.getElementById("newCenterRating").value;
+    if(!name||!city||!price||!rating){alert("Fill all fields!"); return;}
+    centers.push({name:name,city:city,price:price,rating:rating});
+    renderCenters();
+    alert("Center Added!");
+  }
+
+  function updateAdminTable(){
+    let tbody=document.querySelector("#centerTable tbody");
+    tbody.innerHTML="";
+    centers.forEach((c,i)=>{
+      tbody.innerHTML += `<tr>
+        <td>${c.name}</td><td>${c.city}</td><td>${c.rating}</td><td>${c.price}</td>
+        <td><button class="btn" onclick="removeCenter(${i})">Remove</button></td>
+      </tr>`;
+    });
+  }
+
+  function removeCenter(i){ centers.splice(i,1); renderCenters(); }
+
+  renderCenters();
+</script>
+
+</body>
+</html>

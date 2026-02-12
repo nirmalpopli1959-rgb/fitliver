@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>LiverCare Pro - Advanced Live Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #e0f7f5, #f4f9f9);
+    }
+
+    header {
+      background: #00695c;
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 15px;
+    }
+
+    .card {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    input, select, textarea, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      font-size: 15px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+
+    button {
+      background: #00897b;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #00695c;
+    }
+
+    #chatBox {
+      height: 400px;
+      overflow-y: auto;
+      background: #f9f9f9;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+    }
+
+    .message {
+      margin: 8px 0;
+      padding: 8px 12px;
+      border-radius: 15px;
+      max-width: 70%;
+      font-size: 14px;
+      position: relative;
+    }
+
+    .user {
+      background: #d1f5f0;
+      align-self: flex-end;
+      margin-left: auto;
+    }
+
+    .admin {
+      background: #e0e0e0;
+      align-self: flex-start;
+      margin-right: auto;
+    }
+
+    .time {
+      font-size: 10px;
+      display: block;
+      margin-top: 3px;
+      color: gray;
+    }
+
+    .flex {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .top-buttons button {
+      flex: 1;
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      background: #00695c;
+      color: white;
+      margin-top: 20px;
+    }
+
+    @media(max-width:600px){
+      #chatBox{ height: 300px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>LiverCare Pro</h1>
+  <p>Advanced Live Chat & Registration</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <h3>Patient Registration</h3>
+    <input type="text" id="name" placeholder="Full Name">
+    <input type="text" id="phone" placeholder="Phone Number">
+    <select id="scan">
+      <option value="">Select Scan Type</option>
+      <option>Ultrasound</option>
+      <option>CT Scan</option>
+      <option>MRI</option>
+      <option>Fibroscan</option>
+    </select>
+    <button onclick="startChat()">Start Chat</button>
+  </div>
+
+  <div class="card">
+    <h3>Live Chat</h3>
+    <div id="chatBox" class="flex"></div>
+    <textarea id="message" placeholder="Type your message..."></textarea>
+    <div class="top-buttons">
+      <button onclick="sendMessage()">Send</button>
+      <button onclick="clearChat()">Clear Chat</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <button onclick="window.location='index.html'">Back to Home</button>
+  </div>
+
+</div>
+
+<footer>
+  © 2026 LiverCare Pro | Advanced Chat System
+</footer>
+
+<script>
+
+let chatStarted = false;
+let chatBox = document.getElementById("chatBox");
+
+function currentTime(){
+  let now = new Date();
+  return now.getHours() + ":" + now.getMinutes().toString().padStart(2,'0');
+}
+
+function saveChat(){
+  localStorage.setItem("livercare_chat", chatBox.innerHTML);
+}
+
+function loadChat(){
+  let saved = localStorage.getItem("livercare_chat");
+  if(saved){
+    chatBox.innerHTML = saved;
+    chatStarted = true;
+  }
+}
+
+function addMessage(text, type){
+  let div = document.createElement("div");
+  div.className = "message " + type;
+  div.innerHTML = text + "<span class='time'>" + currentTime() + "</span>";
+  chatBox.appendChild(div);
+  chatBox.scrollTop = chatBox.scrollHeight;
+  saveChat();
+}
+
+function startChat(){
+  let name = document.getElementById("name").value;
+  let phone = document.getElementById("phone").value;
+  let scan = document.getElementById("scan").value;
+
+  if(!name || !phone || !scan){
+    alert("Please fill all details.");
+    return;
+  }
+
+  chatStarted = true;
+  addMessage("Admin: Welcome " + name + "! How can we assist with your " + scan + " booking?", "admin");
+}
+
+function sendMessage(){
+  if(!chatStarted){
+    alert("Start registration first.");
+    return;
+  }
+
+  let msg = document.getElementById("message").value.trim();
+  if(msg === "") return;
+
+  addMessage("You: " + msg, "user");
+  document.getElementById("message").value = "";
+
+  setTimeout(()=>{
+    let responses = [
+      "Our team will check availability.",
+      "Please confirm your preferred date.",
+      "We have slots available this week.",
+      "Our admin will contact you shortly.",
+      "Thank you for choosing LiverCare."
+    ];
+    let randomReply = responses[Math.floor(Math.random()*responses.length)];
+    addMessage("Admin: " + randomReply, "admin");
+  }, 1000);
+}
+
+function clearChat(){
+  chatBox.innerHTML = "";
+  localStorage.removeItem("livercare_chat");
+}
+
+loadChat();
+
+</script>
+
+</body>
+</html>
